@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý dự án</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="container">
+    <section class="page-header">
+        <div>
+            <h1>Quản lý dự án</h1>
+            <p>Theo dõi danh sách dự án, khách hàng và tiến độ triển khai.</p>
+        </div>
+        <a class="button primary" th:href="@{/projects/new}">Thêm dự án</a>
+    </section>
+
+    <section class="toolbar">
+        <form th:action="@{/projects}" method="get" class="search-form">
+            <input type="hidden" name="sortField" th:value="${sortField}">
+            <input type="hidden" name="sortDir" th:value="${sortDir}">
+            <input type="text" name="keyword" th:value="${keyword}" placeholder="Tìm theo tên dự án hoặc khách hàng">
+            <button class="button primary" type="submit">Tìm kiếm</button>
+            <a class="button secondary" th:href="@{/projects}">Làm mới</a>
+        </form>
+    </section>
+
+    <section class="table-section" th:if="${!projectPage.empty}">
+        <table>
+            <thead>
+            <tr>
+                <th>STT</th>
+                <th>
+                    <a th:href="@{/projects(page=0, sortField='projectName', sortDir=${sortField == 'projectName' ? reverseSortDir : 'asc'}, keyword=${keyword})}">
+                        Tên dự án
+                    </a>
+                </th>
+                <th>Khách hàng</th>
+                <th>
+                    <a th:href="@{/projects(page=0, sortField='startDate', sortDir=${sortField == 'startDate' ? reverseSortDir : 'asc'}, keyword=${keyword})}">
+                        Ngày bắt đầu
+                    </a>
+                </th>
+                <th>Ngày kết thúc</th>
+                <th>
+                    <a th:href="@{/projects(page=0, sortField='budget', sortDir=${sortField == 'budget' ? reverseSortDir : 'asc'}, keyword=${keyword})}">
+                        Ngân sách (VNĐ)
+                    </a>
+                </th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="project, stat : ${projects}">
+                <td th:text="${currentPage * 5 + stat.index + 1}"></td>
+                <td th:text="${project.projectName}"></td>
+                <td th:text="${project.client}"></td>
+                <td th:text="${#temporals.format(project.startDate, 'dd/MM/yyyy')}"></td>
+                <td th:text="${#temporals.format(project.endDate, 'dd/MM/yyyy')}"></td>
+                <td th:text="${#numbers.formatDecimal(project.budget, 0, 'COMMA', 0, 'POINT') + ' VNĐ'}"></td>
+                <td>
+                    <span class="status-badge" th:text="${project.status}"></span>
+                </td>
+                <td class="actions">
+                    <a class="button secondary"
+                       th:href="@{/projects/{id}/edit(id=${project.id}, page=${currentPage}, sortField=${sortField}, sortDir=${sortDir}, keyword=${keyword})}">
+                        Sửa
+                    </a>
+                    <form th:action="@{/projects/{id}/delete(id=${project.id})}" method="post"
+                          onsubmit="return confirm('Bạn có chắc chắn muốn xóa dự án này?');">
+                        <input type="hidden" name="page" th:value="${currentPage}">
+                        <input type="hidden" name="sortField" th:value="${sortField}">
+                        <input type="hidden" name="sortDir" th:value="${sortDir}">
+                        <input type="hidden" name="keyword" th:value="${keyword}">
+                        <button class="button danger" type="submit">Xóa</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="empty-state" th:if="${projectPage.empty}">
+        <p>Chưa có dự án nào được tạo.</p>
+    </section>
+
+    <section class="pagination" th:if="${totalPages > 0}">
+        <a class="button secondary"
+           th:classappend="${projectPage.first} ? ' disabled'"
+           th:href="${projectPage.first} ? '#' : @{/projects(page=${currentPage - 1}, sortField=${sortField}, sortDir=${sortDir}, keyword=${keyword})}">
+            Previous
+        </a>
+        <span th:text="${currentPage + 1} + ' / ' + ${totalPages}"></span>
+        <a class="button secondary"
+           th:classappend="${projectPage.last} ? ' disabled'"
+           th:href="${projectPage.last} ? '#' : @{/projects(page=${currentPage + 1}, sortField=${sortField}, sortDir=${sortDir}, keyword=${keyword})}">
+            Next
+        </a>
+    </section>
+</main>
+</body>
+</html>
